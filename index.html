@@ -1,0 +1,212 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Weekend Lab | Season 01</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#172921;font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px}header{padding:42px 0;border-bottom:1px solid #bbb}h1{font-size:clamp(42px,8vw,88px);line-height:1;letter-spacing:-.07em;margin:12px 0}h2{font-size:27px;line-height:1.15;letter-spacing:-.04em}small,.muted{color:#53635b}nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}button,a.btn{border:1px solid #173b2a;background:#173b2a;color:white;padding:10px 15px;border-radius:6px;cursor:pointer;font:inherit;text-decoration:none}nav button{background:transparent;color:#173b2a}nav button.active{background:#173b2a;color:white}.panel{background:white;border:1px solid #d5d9d0;border-radius:12px;padding:24px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}label{display:block;font-weight:600}input[type=range]{width:100%;accent-color:#246949}output{float:right;color:#246949}.bar{height:24px;background:#dce7dc;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#246949}.result{margin:15px 0}.result strong{float:right}footer{padding:25px 0}.tag{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:bold;color:#246949}.actions{display:flex;flex-wrap:wrap;gap:8px}button:focus-visible{outline:3px solid orange}pre{white-space:pre-wrap} </style><main><header><div class="tag">Open experiments / Season 01</div><h1>The Weekend Lab.</h1><p>Ten uncomfortable questions. Ten reproducible starter models. Change the assumptions, challenge the results, contribute.</p><small>All initial outputs are hypothetical simulations, not observed research findings. No personal data is collected.</small></header><nav id="nav" aria-label="Experiments"></nav><section id="app" class="panel"></section><footer>Open methodology · MIT-licensed code · No tracking · No sign-in</footer></main><script>
+const experiments = [
+  [
+    "generation",
+    "Is Gen Z really difficult?",
+    "Age-label bias",
+    "Age label (years)",
+    24,
+    18,
+    65,
+    "Baseline rating",
+    60,
+    0,
+    100,
+    "Rating penalty per decade younger",
+    8,
+    0,
+    25,
+    "Model a hypothetical age-label effect in otherwise identical employee vignettes.",
+    "Run a randomized adult vignette survey; estimate the age-label effect with uncertainty."
+  ],
+  [
+    "marriage",
+    "Who marries whom?",
+    "Wealth assortativity: India and South Korea",
+    "India wealth preference",
+    65,
+    0,
+    100,
+    "Korea wealth preference",
+    65,
+    0,
+    100,
+    "Cross-class opportunity",
+    40,
+    0,
+    100,
+    "Compare hypothetical matching probabilities; country parameters are independent assumptions, not facts.",
+    "Find comparable public household or marriage datasets; distinguish parental wealth from individual income."
+  ],
+  [
+    "gender",
+    "Are young men and women incompatible?",
+    "Expectation overlap",
+    "Group A expectation",
+    65,
+    0,
+    100,
+    "Group B expectation",
+    40,
+    0,
+    100,
+    "Within-group spread",
+    20,
+    1,
+    50,
+    "Compare two hypothetical distributions of a single relationship expectation; group labels do not imply gender traits.",
+    "Design neutral multi-dimensional questions and compare adult cohorts with consent."
+  ],
+  [
+    "wealth",
+    "The billionaire birth lottery",
+    "Starting capital and compounding",
+    "Starting wealth (thousand \u20ac)",
+    100,
+    0,
+    1000,
+    "Annual return (%)",
+    5,
+    0,
+    15,
+    "Annual savings (thousand \u20ac)",
+    10,
+    0,
+    100,
+    "Compare assets accumulated over 30 years with and without starting capital; no taxes or volatility.",
+    "Add income shocks, inheritance tax and calibrated mobility data."
+  ],
+  [
+    "phd",
+    "The PhD gamble",
+    "Career opportunity cost",
+    "Industry salary (thousand \u20ac/year)",
+    65,
+    20,
+    150,
+    "Doctoral income (thousand \u20ac/year)",
+    30,
+    0,
+    80,
+    "Post-PhD salary premium (%)",
+    20,
+    0,
+    100,
+    "Compare cumulative gross earnings across a 20-year career, assuming a four-year doctorate.",
+    "Add country-specific wages, taxes, unemployment and nonfinancial outcomes."
+  ],
+  [
+    "agents",
+    "Can AI agents go rogue?",
+    "Permission sandbox",
+    "Requests per run",
+    100,
+    10,
+    500,
+    "Unauthorized requests (%)",
+    20,
+    0,
+    100,
+    "Policy detection (%)",
+    90,
+    0,
+    100,
+    "Toy simulated requests only; compare expected unauthorized actions under different policy coverage.",
+    "Implement a local mock policy engine and test deny-by-default against synthetic requests."
+  ],
+  [
+    "coding",
+    "Can AI replace programmers?",
+    "Quality-adjusted productivity",
+    "Manual minutes/task",
+    60,
+    10,
+    180,
+    "AI drafting minutes/task",
+    20,
+    1,
+    180,
+    "AI review minutes/task",
+    25,
+    0,
+    180,
+    "Compare throughput under assumed drafting and review costs; no claim about model capability.",
+    "Run a blinded benchmark with test suites and record review time and defect rates."
+  ],
+  [
+    "privacy",
+    "How private are you?",
+    "Data minimization",
+    "Services",
+    20,
+    1,
+    100,
+    "Attributes per service",
+    10,
+    1,
+    30,
+    "Necessary attributes",
+    3,
+    1,
+    30,
+    "Compare total disclosure events under full and minimized collection; not a breach probability.",
+    "Map public privacy notices to required attributes and propose a consent-aware schema."
+  ],
+  [
+    "music",
+    "Who gets paid for music?",
+    "Royalty allocation",
+    "Revenue (\u20ac)",
+    10000,
+    0,
+    100000,
+    "Intermediary share (%)",
+    30,
+    0,
+    100,
+    "Songwriter share of remainder (%)",
+    40,
+    0,
+    100,
+    "Compare hypothetical contractual revenue allocations, not actual streaming royalties.",
+    "Add recoupment and compare transparent sample contracts without private data."
+  ],
+  [
+    "city",
+    "Can a connected city see more?",
+    "Cooperative perception",
+    "Local detection (%)",
+    65,
+    0,
+    100,
+    "Remote detection (%)",
+    60,
+    0,
+    100,
+    "Message delivery (%)",
+    90,
+    0,
+    100,
+    "Toy independent detection model; does not establish safety of real autonomous driving.",
+    "Simulate correlated occlusion, latency and false positives using synthetic sensor traces."
+  ]
+];
+function model(id,a,b,c){switch(id){
+case 'generation':return [['Younger label rating',Math.max(0,Math.min(100,b-c*(55-a)/10)),'/100'],['Age 55 rating',b,'/100']];
+case 'marriage':return [['India: same-class matches',100*(a/100+(1-a/100)*(1-c/100)),'%'],['South Korea: same-class matches',100*(b/100+(1-b/100)*(1-c/100)),'%']];
+case 'gender':{let z=Math.abs(a-b)/(2*c);let t=1/(1+0.2316419*z);let tail=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*(0.31938153*t-0.356563782*t**2+1.781477937*t**3-1.821255978*t**4+1.330274429*t**5);return [['Distribution overlap',Math.min(100,200*tail),'%'],['Non-overlap',Math.max(0,100-200*tail),'%']];}
+case 'wealth':{function f(x){for(let i=0;i<30;i++)x=x*(1+b/100)+c;return x}return [['With starting wealth',f(a),'k€'],['Starting from zero',f(0),'k€']];}
+case 'phd':return [['Industry',20*a,'k€'],['Doctorate then industry',4*b+16*a*(1+c/100),'k€']];
+case 'agents':return [['Unauthorized actions without policy',a*b/100,'expected'],['Unauthorized actions with policy',a*b/100*(1-c/100),'expected']];
+case 'coding':return [['Manual tasks / 8h',480/a,'tasks'],['AI-assisted tasks / 8h',480/(b+c),'tasks']];
+case 'privacy':return [['Full disclosure events',a*b,'events'],['Minimized disclosure events',a*Math.min(b,c),'events']];
+case 'music':return [['Intermediary',a*b/100,'€'],['Songwriter',a*(1-b/100)*c/100,'€'],['Other rights holders',a*(1-b/100)*(1-c/100),'€']];
+case 'city':return [['Local only',a,'%'],['Local + remote',100*(1-(1-a/100)*(1-b*c/10000)),'%']];default:throw Error('Unknown experiment')}}
+if(typeof module!=='undefined')module.exports={model,experiments};
+if(typeof document!=='undefined'){
+let active=0, vals=[];const nav=document.getElementById('nav'), app=document.getElementById('app');
+function select(i){active=i;const e=experiments[i];vals=[e[4],e[8],e[12]];nav.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j));app.innerHTML=`<div class="tag">Experiment ${String(i+1).padStart(2,'0')} / ${e[2]}</div><h2>${e[1]}</h2><p>${e[15]}</p><div class="grid">${[3,7,11].map((k,j)=>`<label for="p${j}">${e[k]} <output id="o${j}">${vals[j]}</output><input id="p${j}" type="range" min="${e[k+2]}" max="${e[k+3]}" value="${vals[j]}"></label>`).join('')}</div><div id="results" aria-live="polite"></div><p class="muted">Illustrative model, not empirical evidence. Bars are relative to the largest result.</p><h3>Contributor challenge</h3><p>${e[16]}</p><div class="actions"><button id="download">Download scenario CSV</button><button id="copy">Copy experiment summary</button><button id="reset">Reset assumptions</button></div><p id="status" role="status"></p>`;[0,1,2].forEach(j=>document.getElementById('p'+j).oninput=ev=>{vals[j]=+ev.target.value;document.getElementById('o'+j).textContent=vals[j];render()});document.getElementById('reset').onclick=()=>select(i);document.getElementById('download').onclick=()=>{let rows=[['experiment','type','name','value','unit'],...[3,7,11].map((k,j)=>[e[0],'input',e[k],vals[j],'']),...model(e[0],...vals).map(r=>[e[0],'hypothetical output',...r])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');let url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));let a=document.createElement('a');a.href=url;a.download=e[0]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};document.getElementById('copy').onclick=async()=>{let s=e[1]+'\nHypothetical scenario: '+model(e[0],...vals).map(r=>r[0]+': '+r[1].toFixed(2)+' '+r[2]).join('; ');try{await navigator.clipboard.writeText(s);document.getElementById('status').textContent='Copied.'}catch{document.getElementById('status').textContent=s}};render()}
+function render(){const r=model(experiments[active][0],...vals),max=Math.max(1,...r.map(x=>x[1]));document.getElementById('results').innerHTML=r.map(x=>`<div class="result">${x[0]} <strong>${x[1].toLocaleString(undefined,{maximumFractionDigits:2})} ${x[2]}</strong><div class="bar"><i style="width:${100*x[1]/max}%"></i></div></div>`).join('')}
+experiments.forEach((e,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+e[2].split(':')[0];b.onclick=()=>select(i);nav.append(b)});select(0)}
+</script></html>
