@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict'); const {model,experiments}=require('./models');
+let count=0;for(const e of experiments){for(const a of [e[4],e[5],e[6]])for(const b of [e[8],e[9],e[10]])for(const c of [e[12],e[13],e[14]]){assert(model(e[0],a,b,c).every(x=>Number.isFinite(x[1])&&x[1]>=0),e[0]);count++}}
+assert.equal(model('agents',100,20,100)[1][1],0);assert.equal(model('privacy',20,10,3)[1][1],60);assert.equal(model('phd',65,30,20)[1][1],1368);assert.equal(model('city',65,0,90)[1][1],65);assert.equal(model('music',10000,30,40).reduce((a,r)=>a+r[1],0),10000);assert(Math.abs(model('gender',50,50,20)[0][1]-100)<0.001);console.log(`${count} parameter combinations + 6 invariants passed`);
